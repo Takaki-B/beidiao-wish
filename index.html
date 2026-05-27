@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贝上生花 · AI贝雕许愿卡</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #003D5C 0%, #0A2F44 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Noto Serif SC', '宋体', serif;
+            padding: 20px;
+        }
+        .container {
+            background: #FFF8F0;
+            border-radius: 24px;
+            padding: 40px 30px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3), inset 0 0 0 2px #E8B86D;
+            text-align: center;
+            position: relative;
+            border: 6px solid transparent;
+            border-image: linear-gradient(145deg, #E8B86D, #D6D1C4, #FFF8F0) 1;
+        }
+        .shell-pattern {
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            opacity: 0.08;
+            background: repeating-radial-gradient(circle at 20% 30%, #003D5C 0px, transparent 8px);
+            pointer-events: none;
+            border-radius: 18px;
+        }
+        h1 {
+            color: #003D5C;
+            font-size: 28px;
+            margin-bottom: 8px;
+            letter-spacing: 4px;
+            position: relative;
+        }
+        .subtitle {
+            color: #E8B86D;
+            font-size: 14px;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+            position: relative;
+        }
+        .input-group { margin-bottom: 25px; position: relative; }
+        input[type="text"] {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #D6D1C4;
+            border-radius: 50px;
+            font-size: 16px;
+            background: #FFF;
+            color: #003D5C;
+            outline: none;
+            transition: all 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: #E8B86D;
+            box-shadow: 0 0 0 3px rgba(232,184,109,0.2);
+        }
+        .btn-generate {
+            background: linear-gradient(135deg, #E8B86D, #C8983E);
+            color: #FFF;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 6px 20px rgba(232,184,109,0.4);
+        }
+        .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(232,184,109,0.6); }
+        .btn-generate:active { transform: translateY(0); }
+        .result-card {
+            margin-top: 25px;
+            padding: 25px;
+            background: #FFF;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            display: none;
+            animation: fadeInUp 0.6s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .result-card.show { display: block; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-inner {
+            border: 3px solid #E8B86D;
+            border-radius: 14px;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+            box-shadow: inset 0 0 20px rgba(232,184,109,0.15);
+        }
+        .shell-ornament {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="none" stroke="%23E8B86D" stroke-width="2" opacity="0.6"/><circle cx="50" cy="50" r="36" fill="none" stroke="%23C8983E" stroke-width="1.5" stroke-dasharray="8 8"/><path d="M50 14 L56 38 L80 44 L60 62 L66 86 L50 74 L34 86 L40 62 L20 44 L44 38 Z" fill="%23E8B86D" opacity="0.4"/></svg>') center/contain no-repeat;
+        }
+        .wish-text {
+            font-size: 20px;
+            color: #003D5C;
+            line-height: 1.6;
+            text-align: center;
+            word-break: break-word;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .card-footer { text-align: center; color: #999; font-size: 12px; letter-spacing: 1px; }
+        .ai-badge {
+            display: inline-block;
+            font-size: 10px;
+            color: #999;
+            margin-top: 8px;
+            border: 1px solid #ddd;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+        .share-btn {
+            background: #003D5C;
+            color: #FFF;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+        .share-btn:hover { background: #0A2F44; }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #fff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="shell-pattern"></div>
+        <h1>🐚 贝上生花</h1>
+        <p class="subtitle">AI贝雕许愿卡 · 北海非遗</p>
+        <div class="input-group">
+            <input type="text" id="wishInput" placeholder="写下你的心愿，如“学业有成”“平安喜乐”...">
+        </div>
+        <button class="btn-generate" id="generateBtn">生成我的贝雕许愿卡</button>
+
+        <div class="result-card" id="resultCard">
+            <div class="card-inner">
+                <div class="shell-ornament"></div>
+                <div class="wish-text" id="displayWish"></div>
+                <div class="card-footer">—— 北海贝雕 · 匠心呈现 ——</div>
+                <div class="ai-badge">🤖 AI辅助创作</div>
+                <br>
+                <button class="share-btn" id="shareBtn">📤 保存为图片分享</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('generateBtn').addEventListener('click', function() {
+            const wish = document.getElementById('wishInput').value.trim();
+            if (!wish) {
+                alert('请先输入您的心愿哦～');
+                return;
+            }
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '生成中 <span class="loading"></span>';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                document.getElementById('displayWish').textContent = '「 ' + wish + ' 」';
+                const card = document.getElementById('resultCard');
+                card.classList.add('show');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 1500);
+        });
+
+        document.getElementById('shareBtn').addEventListener('click', function() {
+            const wishText = document.getElementById('displayWish').textContent;
+            if (navigator.share) {
+                navigator.share({
+                    title: '贝上生花 · AI贝雕许愿卡',
+                    text: '我在北海贝雕许愿卡上写下心愿：' + wishText,
+                    url: window.location.href
+                }).catch(function() {});
+            } else {
+                alert('长按屏幕截图即可保存许愿卡～');
+            }
+        });
+    </script>
+</body>
+</html>
